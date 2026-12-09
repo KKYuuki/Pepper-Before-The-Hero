@@ -30,6 +30,14 @@ var facing_direction: float = 1.0
 @export var spawn_position: Vector2 = Vector2(160, 450)
 @export var fall_limit: float = 800.0
 
+# HEALTH / DAMAGE
+@export var max_health: int = 3
+var health: int = 3
+var invulnerability_timer: float = 0.0
+const INVULNERABILITY_DURATION: float = 0.7
+var knockback_timer: float = 0.0
+var hurt_timer: float = 0.0
+
 # ANIMATED SPRITE
 @onready var sprite: AnimatedSprite2D = $AnimatedSprite2D
 @onready var anim_player: AnimationPlayer = $AnimationPlayer
@@ -65,13 +73,20 @@ func _physics_process(delta: float) -> void:
 		sprite.flip_h = facing_direction < 0.0
 
 	# --------------------------------------
-	# 2. UPDATE DASH COOLDOWN
+	# 2. UPDATE DASH COOLDOWN + DAMAGE TIMERS
 	# --------------------------------------
 	if dash_cooldown_timer > 0.0:
 		dash_cooldown_timer = maxf(
 			dash_cooldown_timer - delta,
 			0.0
 		)
+
+	if invulnerability_timer > 0.0:
+		invulnerability_timer = maxf(invulnerability_timer - delta, 0.0)
+	if hurt_timer > 0.0:
+		hurt_timer = maxf(hurt_timer - delta, 0.0)
+	if knockback_timer > 0.0:
+		knockback_timer = maxf(knockback_timer - delta, 0.0)
 
 	# --------------------------------------
 	# 3. START DASH
@@ -115,7 +130,12 @@ func _physics_process(delta: float) -> void:
 				jump_sfx.play()
 
 		# Horizontal movement.
-		velocity.x = direction * move_speed
+		# During knockback, decay the launch velocity instead of
+		# accepting normal input so the hit feels weighty.
+		if knockback_timer > 0.0:
+			velocity.x = move_toward(velocity.x, 0.0, 1400.0 * delta)
+		else:
+			velocity.x = direction * move_speed
 
 	# --------------------------------------
 	# 6. APPLY PHYSICS
@@ -140,6 +160,12 @@ func _physics_process(delta: float) -> void:
 	# 8. UPDATE ANIMATION
 	# --------------------------------------
 	update_animation()
+
+	# Brief invulnerability blink.
+	if invulnerability_timer > 0.0:
+		sprite.modulate.a = 0.4 if int(invulnerability_timer * 12.0) % 2 == 0 else 1.0
+	else:
+		sprite.modulate.a = 1.0
 
 	# --------------------------------------
 	# 9. END DASH AFTER DURATION
@@ -205,6 +231,9 @@ func update_animation() -> void:
 		else:
 			next_animation = "fall"
 
+	elif hurt_timer > 0.0:
+		next_animation = "hurt"
+
 	elif absf(velocity.x) > 0.1:
 		next_animation = "run"
 
@@ -262,6 +291,33 @@ func _setup_land_squash() -> void:
 
 
 # ==========================================
+# DAMAGE / HEALTH
+# ==========================================
+
+func take_damage(amount: int, source_position: Vector2) -> void:
+	# Ignore hits while invulnerable (also blocks multi-hit per frame).
+	if invulnerability_timer > 0.0:
+		return
+
+	health -= amount
+	invulnerability_timer = INVULNERABILITY_DURATION
+	hurt_timer = 0.3
+	play_animation("hurt")
+
+	# Knockback away from the damage source.
+	var knock_dir := signf(global_position.x - source_position.x)
+	if knock_dir == 0.0:
+		knock_dir = -facing_direction
+	velocity.x = knock_dir * 380.0
+	velocity.y = -260.0
+	knockback_timer = 0.25
+
+	if health <= 0:
+		health = max_health
+		respawn()
+
+
+# ==========================================
 # RESPAWN SYSTEM
 # ==========================================
 
@@ -276,5 +332,9 @@ func respawn() -> void:
 	dash_cooldown_timer = 0.0
 	was_on_floor = false
 	sprite.scale = base_sprite_scale
+	sprite.modulate.a = 1.0
+	invulnerability_timer = 0.0
+	knockback_timer = 0.0
+	hurt_timer = 0.0
 
 	play_animation("idle")

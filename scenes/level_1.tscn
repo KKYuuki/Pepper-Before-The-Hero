@@ -54,6 +54,7 @@
 [ext_resource type="Texture2D" uid="uid://5gpn3l4jqxoe" path="res://assets/props/MossyShrineLantern.png" id="51_shrine"]
 [ext_resource type="AudioStream" uid="uid://kygv7f0pmu81" path="res://assets/audio/1. Echoes of Adventure.wav" id="52_music"]
 [ext_resource type="Script" uid="uid://editmkx324o0" path="res://scenes/hud.gd" id="53_hud"]
+[ext_resource type="Script" path="res://scenes/level_transition.gd" id="54_transition"]
 
 [sub_resource type="SpriteFrames" id="SpriteFrames_tatq0"]
 animations = [{
@@ -1135,6 +1136,12 @@ texture = ExtResource("3_rus8k")
 physics_layer_0/collision_layer = 1
 sources/0 = SubResource("TileSetAtlasSource_5xbjy")
 
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_bridgewalk"]
+size = Vector2(80, 16)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_transition"]
+size = Vector2(48, 84)
+
 [node name="Level1" type="Node2D" unique_id=805956487]
 
 [node name="Background" type="Node2D" parent="." unique_id=1695370458]
@@ -1260,3 +1267,18 @@ text = "Restart"
 texture_filter = 1
 position = Vector2(300, 560)
 texture = ExtResource("51_shrine")
+
+[node name="BridgeWalkway" type="StaticBody2D" parent="." unique_id=2101554001]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="BridgeWalkway" unique_id=1442773905]
+position = Vector2(1112, 424)
+shape = SubResource("RectangleShape2D_bridgewalk")
+
+[node name="LevelTransition" type="Area2D" parent="." unique_id=1987364412]
+collision_layer = 0
+collision_mask = 1
+script = ExtResource("54_transition")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="LevelTransition" unique_id=1203647890]
+position = Vector2(1132, 382)
+shape = SubResource("RectangleShape2D_transition")

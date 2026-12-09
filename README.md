@@ -8,7 +8,7 @@ Pepper has fallen in love with a hero on a quest to defeat the Demon King. Worri
 
 The game is inspired by the responsive platforming and combat of **Hollow Knight** and the distinct, challenging boss encounters of **Cuphead**. Its central twist is a **countdown**: Pepper must complete her objective before the hero arrives.
 
-> **Project status:** Playable prototype through Week 5 — movement, dash, animation, particles, one level with menus, HUD, audio, and an accessibility option. Boss fights, countdowns, and stealth/escape objectives are planned features, not yet implemented.
+> **Project status:** Playable prototype through Week 6 — movement, dash, animation, particles, menus, HUD, audio, an accessibility option, a two-level flow, and an enemy hazard encounter. Boss fights, countdowns, and stealth/escape objectives are planned features, not yet implemented.
 
 ## Genre and Tools
 
@@ -20,7 +20,7 @@ The game is inspired by the responsive platforming and combat of **Hollow Knight
 
 ## Gameplay
 
-### Currently Implemented — Week 5
+### Currently Implemented — Week 6
 
 - Left and right movement using keyboard input
 - Jumping with gravity-based movement and coyote time
@@ -32,7 +32,11 @@ The game is inspired by the responsive platforming and combat of **Hollow Knight
 - Background music and gameplay sound effects on separate Music/SFX audio buses
 - Larger Text accessibility toggle (session-only)
 - Camera limits and enlarged background for full level coverage
-- One playable level (`level_1`) with TileMap platforms and decoration
+- Two playable levels (`level_1`, `level_2`) with TileMap platforms and decoration
+- Bridge-based transition from Level 1 to Level 2
+- Enemy AI with PATROL, CHASE, and ATTACK states
+- Player health system with damage, knockback, invulnerability, and respawn
+- Pepper cannot attack the enemy yet — the enemy currently functions as a hazard
 
 ### Planned Features
 
@@ -77,15 +81,18 @@ res://
 │   ├── backgrounds/    # level background art
 │   ├── bosses/         # (empty — planned)
 │   ├── characters/     # pepper sprite frames
-│   ├── enemies/        # (empty — planned)
+│   ├── enemies/        # (empty — sprite is generated at runtime)
 │   ├── props/          # AI-generated shrine decoration
 │   ├── sfx/            # jump, dash, sword swing sounds
 │   ├── tiles/          # tileset + AI source image
 │   └── ui/             # (empty — planned)
 ├── scenes/
 │   ├── level_1.tscn    # gameplay level
+│   ├── level_2.tscn    # enemy arena level
 │   ├── main.tscn       # legacy Week 1 arena (unused)
 │   ├── main_menu.tscn  # start screen
+│   ├── enemy.gd        # enemy FSM (patrol/chase/attack)
+│   ├── level_transition.gd  # bridge exit trigger
 │   ├── player.gd       # player controller
 │   ├── hud.gd          # dash cooldown HUD + menu buttons
 │   └── main_menu.gd    # menu button logic
@@ -108,7 +115,7 @@ res://
 | 3 | Two levels, TileMaps, hazards, and transitions | Completed |
 | 4 | Character animation, particles, and documented AI asset | Completed |
 | 5 | UI, audio, accessibility, and peer playtest | Completed |
-| 6 | To be specified by the Week 6 activity sheet | Pending |
+| 6 | Two-level flow, bridge transition, and enemy FSM | Completed |
 | 7 | Polish, save/load, profiling, and second playtest | Planned |
 
 ## Development Notes
@@ -131,6 +138,9 @@ Week 4:
 Week 5:
 ![Main menu with Start, Quit, and Large Text toggle](screenshots/week5_menu.png)
 ![Level 1 with HUD dash indicator, Menu and Restart buttons](screenshots/week5.png)
+
+Week 6:
+![Level 2 enemy encounter — FSM patrol, chase, and attack](screenshots/week6.gif)
 
 ## Week 5 Notes — UI/UX, Audio & Accessibility
 
@@ -164,6 +174,33 @@ Implemented response:
 - Background scale increased to `(3.0, 3.0)`, covering 1440×816 world pixels.
 - Camera zoom set to `(1.0, 1.0)` so the camera follows Pepper across the level while the larger background prevents uncovered areas.
 
+## Week 6 Notes — Enemy AI & Damage
+
+**Level Flow**
+
+- Level 1's right end features a decorative bridge walkway with an invisible collision walkway and a one-shot `Area2D` transition trigger.
+- Reaching the bridge end loads `level_2.tscn`, a flat enemy arena with the same forest background, camera setup, HUD, and music.
+- Pepper spawns at `(160, 550)` in Level 2 with full systems intact (movement, dash, HUD, audio).
+
+**Enemy AI**
+
+- The enemy (`scenes/enemy.gd`) uses an explicit finite state machine with condition-based transitions — no random movement.
+- **PATROL:** moves between patrol boundaries (x 550–850) at 60 px/s while the player is undetected.
+- **CHASE:** an `Area2D` detection zone (radius ~180 px) spots Pepper and the enemy follows at 140 px/s — slower than Pepper's 260 px/s so she can escape.
+- **ATTACK:** within ~48 px the enemy stops and runs a timed cycle — 0.3 s windup, 0.2 s active hit window, 0.7 s recovery — dealing damage at most once per swing.
+- Leaving detection range at any point returns the enemy to PATROL.
+
+**Player Damage**
+
+- Pepper starts with 3 health points; a successful enemy attack deals 1 damage.
+- After a hit, Pepper gains ~0.7 s of invulnerability, flashes/blinks, and is knocked back away from the enemy.
+- At zero health, Pepper respawns at the level spawn point with full health.
+
+**Gameplay Limitation**
+
+- Pepper cannot attack or defeat the enemy yet — there is no player attack input or enemy health system.
+- The enemy currently functions as an environmental hazard.
+
 ## Asset Credits and AI Disclosure
 
 Temporary prototype graphics may be used while final sprites are being selected. Third-party sprite, music, and sound licenses—and any AI-generated assets, tools, prompts, and edits—will be documented here as they are incorporated. Do not assume that a free download permits redistribution or commercial use; check each asset's license.
@@ -191,6 +228,13 @@ Temporary prototype graphics may be used while final sprites are being selected.
 - Added to `scenes/level_1.tscn` as `Level1/Props/MossyShrineLantern`, a decorative `Sprite2D` positioned on the main ground surface.
 - Uses nearest-neighbor texture filtering for crisp pixels.
 - No gameplay scripts, interactions, lighting, or collision were added.
+
+### AI-Assisted Code — Enemy FSM & Player Damage (Week 6)
+
+- **Tool:** Devin (AI coding assistant)
+- **Scope:** `scenes/enemy.gd` (the PATROL/CHASE/ATTACK finite state machine, detection Area2D wiring, attack timing, and placeholder sprite generation) and the health/damage additions to `scenes/player.gd` (`take_damage`, invulnerability, knockback, hurt animation priority, and respawn health reset) were drafted with AI assistance.
+- **Student review:** The student reviewed and understood the FSM states, condition-based transitions, detection and attack area logic, damage timing, and player damage handling before submission.
+- **Student ownership:** The student tested and verified the implemented behavior in-engine and made the final decisions about the submitted implementation.
 
 ## Repository
 
