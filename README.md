@@ -110,6 +110,9 @@ Week 2:
 Week 3:
 ![Pepper's Platform and Assets](screenshots/week3.png)
 
+Week 4:
+![Animation, particles, and AI shrine asset](screenshots/week4.png)
+
 ## Asset Credits and AI Disclosure
 
 Temporary prototype graphics may be used while final sprites are being selected. Third-party sprite, music, and sound licenses—and any AI-generated assets, tools, prompts, and edits—will be documented here as they are incorporated. Do not assume that a free download permits redistribution or commercial use; check each asset's license.
