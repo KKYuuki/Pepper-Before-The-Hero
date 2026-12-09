@@ -1,4 +1,4 @@
-
+class_name Player
 extends CharacterBody2D
 
 # ==========================================
@@ -38,6 +38,11 @@ const INVULNERABILITY_DURATION: float = 0.7
 var knockback_timer: float = 0.0
 var hurt_timer: float = 0.0
 
+# SCREEN SHAKE (damage feedback only)
+const SHAKE_MAX_OFFSET: float = 6.0
+const SHAKE_DECAY: float = 1.5
+var shake_trauma: float = 0.0
+
 # ANIMATED SPRITE
 @onready var sprite: AnimatedSprite2D = $AnimatedSprite2D
 @onready var anim_player: AnimationPlayer = $AnimationPlayer
@@ -45,12 +50,20 @@ var hurt_timer: float = 0.0
 @onready var dash_sfx: AudioStreamPlayer2D = $DashSFX
 @onready var sword_sfx: AudioStreamPlayer2D = $SwordSFX
 @onready var jump_sfx: AudioStreamPlayer2D = $JumpSFX
+@onready var camera: Camera2D = $Camera2D
+
+# One-shot spawn override for scene transitions (e.g. Level 2 return).
+# Set before change_scene_to_file; consumed and cleared in _ready().
+static var pending_spawn_position := Vector2.ZERO
 
 var base_sprite_scale: Vector2 = Vector2.ONE
 var was_on_floor: bool = false
 
 
 func _ready() -> void:
+	if pending_spawn_position != Vector2.ZERO:
+		global_position = pending_spawn_position
+		pending_spawn_position = Vector2.ZERO
 	base_sprite_scale = sprite.scale
 	_setup_land_squash()
 	_setup_dash_particles()
@@ -166,6 +179,17 @@ func _physics_process(delta: float) -> void:
 		sprite.modulate.a = 0.4 if int(invulnerability_timer * 12.0) % 2 == 0 else 1.0
 	else:
 		sprite.modulate.a = 1.0
+
+	# Screen shake: trauma-squared offset, smooth decay, hard reset at zero.
+	if shake_trauma > 0.0:
+		shake_trauma = maxf(shake_trauma - SHAKE_DECAY * delta, 0.0)
+		var shake := shake_trauma * shake_trauma * SHAKE_MAX_OFFSET
+		camera.offset = Vector2(
+			randf_range(-shake, shake),
+			randf_range(-shake, shake)
+		)
+		if shake_trauma == 0.0:
+			camera.offset = Vector2.ZERO
 
 	# --------------------------------------
 	# 9. END DASH AFTER DURATION
@@ -311,6 +335,7 @@ func take_damage(amount: int, source_position: Vector2) -> void:
 	velocity.x = knock_dir * 380.0
 	velocity.y = -260.0
 	knockback_timer = 0.25
+	shake_trauma = minf(shake_trauma + 0.7, 1.0)
 
 	if health <= 0:
 		health = max_health
@@ -336,5 +361,7 @@ func respawn() -> void:
 	invulnerability_timer = 0.0
 	knockback_timer = 0.0
 	hurt_timer = 0.0
+	shake_trauma = 0.0
+	camera.offset = Vector2.ZERO
 
 	play_animation("idle")

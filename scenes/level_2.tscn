@@ -54,6 +54,8 @@
 [ext_resource type="AudioStream" path="res://assets/audio/1. Echoes of Adventure.wav" id="52_21p6m"]
 [ext_resource type="Script" path="res://scenes/hud.gd" id="53_mhkr1"]
 [ext_resource type="Script" path="res://scenes/enemy.gd" id="54_enemy"]
+[ext_resource type="Script" path="res://scenes/level2.gd" id="55_level2"]
+[ext_resource type="Script" path="res://scenes/level_return.gd" id="56_return"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_5xbjy"]
 texture = ExtResource("2_ujbrj")
@@ -951,6 +953,20 @@ size = Vector2(16, 560)
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_dtiye"]
 size = Vector2(16, 560)
 
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_return"]
+size = Vector2(56, 120)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_hpbg"]
+bg_color = Color(0.28, 0.04, 0.04, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.08, 0.0, 0.0, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_hpfill"]
+bg_color = Color(0.85, 0.12, 0.12, 1)
+
 [sub_resource type="SpriteFrames" id="SpriteFrames_tatq0"]
 animations = [{
 "frames": [{
@@ -1151,6 +1167,7 @@ radius = 180.0
 radius = 52.0
 
 [node name="Level2" type="Node2D" unique_id=1413046120]
+script = ExtResource("55_level2")
 
 [node name="Background" type="Node2D" parent="." unique_id=1751836311]
 
@@ -1253,6 +1270,17 @@ theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 theme_override_constants/outline_size = 8
 text = "DASH: READY"
 
+[node name="HPBar" type="ProgressBar" parent="HUD" unique_id=8800000001]
+offset_left = 16.0
+offset_top = 0.0
+offset_right = 320.0
+offset_bottom = 15.0
+max_value = 3.0
+value = 3.0
+show_percentage = false
+theme_override_styles/background = SubResource("StyleBoxFlat_hpbg")
+theme_override_styles/fill = SubResource("StyleBoxFlat_hpfill")
+
 [node name="MenuButtons" type="HBoxContainer" parent="HUD" unique_id=68302265]
 anchors_preset = -1
 anchor_left = 1.0
@@ -1305,3 +1333,21 @@ shape = SubResource("CircleShape2D_attack")
 [node name="AttackSFX" type="AudioStreamPlayer2D" parent="Enemy" unique_id=1600000008]
 stream = ExtResource("48_8yf8e")
 bus = &"SFX"
+
+[node name="ReturnTrigger" type="Area2D" parent="." unique_id=1600000009]
+position = Vector2(45, 548)
+script = ExtResource("56_return")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="ReturnTrigger" unique_id=1600000010]
+shape = SubResource("RectangleShape2D_return")
+
+[node name="ReturnSign" type="Label" parent="." unique_id=1600000011]
+offset_left = 8.0
+offset_top = 425.0
+offset_right = 170.0
+offset_bottom = 460.0
+theme_override_colors/font_color = Color(1, 0.85, 0.4, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 22
+text = "◄ LEVEL 1"

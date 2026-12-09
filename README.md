@@ -8,7 +8,7 @@ Pepper has fallen in love with a hero on a quest to defeat the Demon King. Worri
 
 The game is inspired by the responsive platforming and combat of **Hollow Knight** and the distinct, challenging boss encounters of **Cuphead**. Its central twist is a **countdown**: Pepper must complete her objective before the hero arrives.
 
-> **Project status:** Playable prototype through Week 6 — movement, dash, animation, particles, menus, HUD, audio, an accessibility option, a two-level flow, and an enemy hazard encounter. Boss fights, countdowns, and stealth/escape objectives are planned features, not yet implemented.
+> **Project status:** Playable prototype through Week 7 — movement, dash, animation, particles, menus, HUD, audio, an accessibility option, a two-level flow with save/load and a return path, an enemy hazard encounter, and polish/optimization work. Boss fights, countdowns, and stealth/escape objectives are planned features, not yet implemented.
 
 ## Genre and Tools
 
@@ -20,7 +20,7 @@ The game is inspired by the responsive platforming and combat of **Hollow Knight
 
 ## Gameplay
 
-### Currently Implemented — Week 6
+### Currently Implemented — through Week 7
 
 - Left and right movement using keyboard input
 - Jumping with gravity-based movement and coyote time
@@ -37,6 +37,10 @@ The game is inspired by the responsive platforming and combat of **Hollow Knight
 - Enemy AI with PATROL, CHASE, and ATTACK states
 - Player health system with damage, knockback, invulnerability, and respawn
 - Pepper cannot attack the enemy yet — the enemy currently functions as a hazard
+- Persistent save file (`user://save.json`) tracking unlocked levels
+- Main menu **Continue** button that resumes at the highest unlocked level
+- HP bar above the dash indicator, screen shake on damage, and a dash-ready HUD pulse
+- Return teleport from Level 2 back to the Level 1 bridge island
 
 ### Planned Features
 
@@ -46,7 +50,6 @@ The game is inspired by the responsive platforming and combat of **Hollow Knight
 - A goal to weaken bosses and leave without being discovered
 - Multiple arenas and progressively more difficult encounters
 - Health, timer, menus, audio, animation, and visual feedback
-- Save/load support and performance polishing
 
 ## Controls
 
@@ -92,12 +95,15 @@ res://
 │   ├── main.tscn       # legacy Week 1 arena (unused)
 │   ├── main_menu.tscn  # start screen
 │   ├── enemy.gd        # enemy FSM (patrol/chase/attack)
+│   ├── level2.gd       # marks Level 2 unlocked on scene load
+│   ├── level_return.gd # Level 2 -> Level 1 return trigger
 │   ├── level_transition.gd  # bridge exit trigger
 │   ├── player.gd       # player controller
-│   ├── hud.gd          # dash cooldown HUD + menu buttons
-│   └── main_menu.gd    # menu button logic
+│   ├── hud.gd          # HP bar, dash cooldown HUD + menu buttons
+│   └── main_menu.gd    # menu button logic (Start/Continue/Quit/Large Text)
 ├── scripts/
-│   └── game_settings.gd  # session accessibility settings
+│   ├── game_settings.gd  # session accessibility settings
+│   └── save_manager.gd   # persistent unlocked-level save (user://save.json)
 ├── screenshots/
 ├── default_bus_layout.tres  # Master/Music/SFX audio buses
 ├── icon.svg
@@ -116,7 +122,7 @@ res://
 | 4 | Character animation, particles, and documented AI asset | Completed |
 | 5 | UI, audio, accessibility, and peer playtest | Completed |
 | 6 | Two-level flow, bridge transition, and enemy FSM | Completed |
-| 7 | Polish, save/load, profiling, and second playtest | Planned |
+| 7 | Polish, save/load, profiling, and second playtest | Completed |
 
 ## Development Notes
 
@@ -201,6 +207,39 @@ Implemented response:
 - Pepper cannot attack or defeat the enemy yet — there is no player attack input or enemy health system.
 - The enemy currently functions as an environmental hazard.
 
+## Week 7 Notes — Juice, Save/Load & Optimization
+
+**Save / Load**
+
+- `scripts/save_manager.gd` (`class_name SaveManager`) persists progress to `user://save.json` as `{"unlocked_level": N}` — stored in the OS user-data folder, outside the repository.
+- Progress loads lazily and safely: a missing file defaults to Level 1, malformed JSON falls back to Level 1 without crashing, and non-positive/non-integer values are rejected.
+- `mark_unlocked()` only ever raises progress and only writes to disk when the value increases; `reset_progress()` restores Level 1.
+- Entering Level 2 (`scenes/level2.gd` `_ready()`) marks Level 2 unlocked — the save is written only after the scene has actually loaded.
+- The main menu shows a **Continue** button only when valid saved progress exists. Continue loads the highest unlocked level (Level 2 when unlocked, otherwise Level 1). **Start** always begins a new game at Level 1 and does not erase unlock progress.
+- Returning from Level 2 to Level 1 does not touch the save — the Level 2 unlock and Continue button remain intact.
+
+**HUD and Polish**
+
+- `HPBar` (`ProgressBar`) sits above the Dash label in both levels, showing current health out of `player.max_health` with a red fill on a darker red background. It updates on damage and respawn via change detection in `hud.gd`.
+- Screen shake: taking damage adds trauma to the player camera, producing a subtle decaying offset (max ~6 px, squared falloff, ~1.5/s decay) that always returns to zero — including on respawn. Rejected hits during invulnerability do not shake.
+- Dash-ready pulse: when the dash cooldown finishes, the `DASH: READY` label does a brief scale pulse (1.0 → 1.15 → 1.0, ~0.25 s) — once per cooldown, not continuously.
+
+**Level Transitions**
+
+- Level 1 → Level 2: unchanged bridge walkway + one-shot `LevelTransition` trigger.
+- Level 2 → Level 1: a `ReturnTrigger` Area2D beside the left wall (marked by a "◄ LEVEL 1" sign) returns Pepper to Level 1 once per visit.
+- The return uses a dedicated spawn: `Player.pending_spawn_position = Vector2(1060, 369)` places Pepper on the Level 1 bridge island — verified grounded and clear of the transition trigger — instead of the normal starting spawn. The override is consumed and cleared on scene load, so new games still spawn at the usual start position.
+
+**Optimization**
+
+- The HUD cooldown label now reformats and reassigns its text only when the displayed tenth-of-a-second value changes, instead of every rendered frame — eliminating ~60 redundant string allocations per second during cooldown.
+- Honest note: headless before/after `Performance` monitor readings were noisy and inconclusive; this is a code-inspection-justified allocation reduction, not a measured FPS improvement.
+
+**Testing**
+
+- The second five-minute peer playtest was completed; the peer reported the game worked successfully.
+- Follow-up development (not peer suggestions): the HP bar, return teleport relocation, and dedicated bridge-island return spawn were refined after implementation review, and the developer confirmed the return spawn visually in-engine.
+
 ## Asset Credits and AI Disclosure
 
 Temporary prototype graphics may be used while final sprites are being selected. Third-party sprite, music, and sound licenses—and any AI-generated assets, tools, prompts, and edits—will be documented here as they are incorporated. Do not assume that a free download permits redistribution or commercial use; check each asset's license.
@@ -234,6 +273,13 @@ Temporary prototype graphics may be used while final sprites are being selected.
 - **Tool:** Devin (AI coding assistant)
 - **Scope:** `scenes/enemy.gd` (the PATROL/CHASE/ATTACK finite state machine, detection Area2D wiring, attack timing, and placeholder sprite generation) and the health/damage additions to `scenes/player.gd` (`take_damage`, invulnerability, knockback, hurt animation priority, and respawn health reset) were drafted with AI assistance.
 - **Student review:** The student reviewed and understood the FSM states, condition-based transitions, detection and attack area logic, damage timing, and player damage handling before submission.
+- **Student ownership:** The student tested and verified the implemented behavior in-engine and made the final decisions about the submitted implementation.
+
+### AI-Assisted Code — Save/Load, Juice & Return Spawn (Week 7)
+
+- **Tool:** Devin (AI coding assistant)
+- **Scope:** `scripts/save_manager.gd` (JSON save/load, validation, monotonic unlock writes), `scenes/level2.gd` (unlock-on-load hook), the Continue button in `scenes/main_menu.gd`/`.tscn`, the HP bar wiring in `scenes/hud.gd` and both level scenes, screen shake and the dash-ready pulse, the HUD cooldown update optimization, and `scenes/level_return.gd` with the `Player.pending_spawn_position` return-spawn mechanism were drafted with AI assistance.
+- **Student review:** The student reviewed the save schema, unlock/Continue flow, HUD changes, and transition behavior before submission.
 - **Student ownership:** The student tested and verified the implemented behavior in-engine and made the final decisions about the submitted implementation.
 
 ## Repository

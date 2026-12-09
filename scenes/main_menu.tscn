@@ -47,6 +47,12 @@ layout_mode = 2
 theme_override_font_sizes/font_size = 28
 text = "Start"
 
+[node name="ContinueButton" type="Button" parent="CenterContainer/VBox" unique_id=1600000101]
+custom_minimum_size = Vector2(280, 72)
+layout_mode = 2
+theme_override_font_sizes/font_size = 28
+text = "Continue"
+
 [node name="QuitButton" type="Button" parent="CenterContainer/VBox" unique_id=812622427]
 custom_minimum_size = Vector2(280, 72)
 layout_mode = 2
