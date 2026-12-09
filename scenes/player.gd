@@ -34,6 +34,9 @@ var facing_direction: float = 1.0
 @onready var sprite: AnimatedSprite2D = $AnimatedSprite2D
 @onready var anim_player: AnimationPlayer = $AnimationPlayer
 @onready var dash_particles: GPUParticles2D = $DashParticles
+@onready var dash_sfx: AudioStreamPlayer2D = $DashSFX
+@onready var sword_sfx: AudioStreamPlayer2D = $SwordSFX
+@onready var jump_sfx: AudioStreamPlayer2D = $JumpSFX
 
 var base_sprite_scale: Vector2 = Vector2.ONE
 var was_on_floor: bool = false
@@ -109,6 +112,7 @@ func _physics_process(delta: float) -> void:
 			if coyote_timer > 0.0:
 				velocity.y = jump_velocity
 				coyote_timer = 0.0
+				jump_sfx.play()
 
 		# Horizontal movement.
 		velocity.x = direction * move_speed
@@ -170,6 +174,8 @@ func start_dash(direction: float) -> void:
 	var particle_material := dash_particles.process_material as ParticleProcessMaterial
 	particle_material.direction = Vector3(-dash_direction, 0.1, 0.0)
 	dash_particles.restart()
+
+	dash_sfx.play()
 
 	# Prevent a carried-over jump.
 	coyote_timer = 0.0

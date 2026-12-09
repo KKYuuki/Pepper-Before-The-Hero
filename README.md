@@ -8,7 +8,7 @@ Pepper has fallen in love with a hero on a quest to defeat the Demon King. Worri
 
 The game is inspired by the responsive platforming and combat of **Hollow Knight** and the distinct, challenging boss encounters of **Cuphead**. Its central twist is a **countdown**: Pepper must complete her objective before the hero arrives.
 
-> **Project status:** Week 2 movement prototype completed. Boss fights, countdowns, and stealth/escape objectives are planned features, not yet implemented.
+> **Project status:** Playable prototype through Week 5 — movement, dash, animation, particles, one level with menus, HUD, audio, and an accessibility option. Boss fights, countdowns, and stealth/escape objectives are planned features, not yet implemented.
 
 ## Genre and Tools
 
@@ -20,14 +20,19 @@ The game is inspired by the responsive platforming and combat of **Hollow Knight
 
 ## Gameplay
 
-### Currently Implemented — Week 4
+### Currently Implemented — Week 5
 
 - Left and right movement using keyboard input
-- Jumping with gravity-based movement
-- Ground collision using Godot's 2D physics
-- Character facing direction changes with movement
-- **Coyote time**: a brief window to jump after leaving a platform, improving responsiveness
-- Basic playable testing arena with a ground platform
+- Jumping with gravity-based movement and coyote time
+- Dash with cooldown, particles, and sound effect
+- Sprite animation state machine (idle, run, jump, fall, dash, hurt, attack frames)
+- Landing squash-and-stretch via `AnimationPlayer`
+- Main menu with Start and Quit, plus in-game Menu and Restart buttons
+- `CanvasLayer` HUD showing dash cooldown status
+- Background music and gameplay sound effects on separate Music/SFX audio buses
+- Larger Text accessibility toggle (session-only)
+- Camera limits and enlarged background for full level coverage
+- One playable level (`level_1`) with TileMap platforms and decoration
 
 ### Planned Features
 
@@ -46,6 +51,7 @@ The game is inspired by the responsive platforming and combat of **Hollow Knight
 | Move left | `A` or `Left Arrow` |
 | Move right | `D` or `Right Arrow` |
 | Jump | `Space` |
+| Dash | `Shift` |
 
 Additional combat controls will be documented as those features are developed.
 
@@ -67,17 +73,26 @@ Additional combat controls will be documented as those features are developed.
 ```text
 res://
 ├── assets/
-│   ├── audio/
-│   ├── backgrounds/
-│   ├── bosses/
-│   ├── characters/
-│   │   ├── hero/
-│   │   └── pepper/
-│   └── ui/
+│   ├── audio/          # background music tracks
+│   ├── backgrounds/    # level background art
+│   ├── bosses/         # (empty — planned)
+│   ├── characters/     # pepper sprite frames
+│   ├── enemies/        # (empty — planned)
+│   ├── props/          # AI-generated shrine decoration
+│   ├── sfx/            # jump, dash, sword swing sounds
+│   ├── tiles/          # tileset + AI source image
+│   └── ui/             # (empty — planned)
 ├── scenes/
-│   └── main.tscn
+│   ├── level_1.tscn    # gameplay level
+│   ├── main.tscn       # legacy Week 1 arena (unused)
+│   ├── main_menu.tscn  # start screen
+│   ├── player.gd       # player controller
+│   ├── hud.gd          # dash cooldown HUD + menu buttons
+│   └── main_menu.gd    # menu button logic
 ├── scripts/
-│   └── player.gd
+│   └── game_settings.gd  # session accessibility settings
+├── screenshots/
+├── default_bus_layout.tres  # Master/Music/SFX audio buses
 ├── icon.svg
 └── project.godot
 ```
@@ -90,9 +105,9 @@ res://
 | --- | --- | --- |
 | 1 | Godot project, initial scene, and Git setup | Completed |
 | 2 | Player movement, physics, collision, and game feel | Completed |
-| 3 | Two levels, TileMaps, hazards, and transitions | Planned |
+| 3 | Two levels, TileMaps, hazards, and transitions | Completed |
 | 4 | Character animation, particles, and documented AI asset | Completed |
-| 5 | UI, audio, accessibility, and peer playtest | Planned |
+| 5 | UI, audio, accessibility, and peer playtest | Completed |
 | 6 | To be specified by the Week 6 activity sheet | Pending |
 | 7 | Polish, save/load, profiling, and second playtest | Planned |
 
@@ -112,6 +127,42 @@ Week 3:
 
 Week 4:
 ![Animation, particles, and AI shrine asset](screenshots/week4.png)
+
+Week 5:
+![Main menu with Start, Quit, and Large Text toggle](screenshots/week5_menu.png)
+![Level 1 with HUD dash indicator, Menu and Restart buttons](screenshots/week5.png)
+
+## Week 5 Notes — UI/UX, Audio & Accessibility
+
+**Audio**
+
+- `default_bus_layout.tres` defines three buses: **Master**, **Music**, and **SFX** (both sending to Master).
+- Background music (`assets/audio/1. Echoes of Adventure.wav`) plays on an `AudioStreamPlayer` routed to the Music bus, looping via the WAV import's Forward loop mode.
+- Jump and dash sound effects play through `AudioStreamPlayer2D` nodes on the SFX bus, triggered from `player.gd`.
+- `SwordSFX` is assigned to the SFX bus but is not yet connected to an attack mechanic.
+
+**HUD and Menu**
+
+- The HUD is a `CanvasLayer` (`Level1/HUD`) so it stays fixed to the screen regardless of camera movement.
+- `DashLabel` shows `DASH: READY` or the remaining cooldown in seconds, read directly from the player's existing cooldown timer.
+- `scenes/main_menu.tscn` is the startup scene with Start and Quit buttons; keyboard focus starts on Start.
+- HUD Menu and Restart buttons (top-right) return to the main menu or reload Level 1 via `reload_current_scene()`.
+
+**Accessibility**
+
+- The main menu has a **Large Text** toggle affecting the menu and gameplay HUD.
+- Normal sizes: menu title 48px, menu buttons 28px, dash label 32px, HUD buttons 20px. Large sizes: 64px, 36px, 44px, and 26px respectively.
+- The setting lives in `scripts/game_settings.gd` as a static variable — it persists across scene transitions during the session but resets when the game restarts (no disk save).
+
+**Peer Playtest and Improvement**
+
+A five-minute peer playtest surfaced two issues: Pepper appeared too large on screen, and the background image ended visibly, exposing dark empty areas at the screen edges.
+
+Implemented response:
+
+- Camera limits set to `(0, 0)` through `(1440, 816)` so the view always stays inside the background.
+- Background scale increased to `(3.0, 3.0)`, covering 1440×816 world pixels.
+- Camera zoom set to `(1.0, 1.0)` so the camera follows Pepper across the level while the larger background prevents uncovered areas.
 
 ## Asset Credits and AI Disclosure
 

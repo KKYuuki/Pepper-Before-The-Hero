@@ -11,9 +11,13 @@ config_version=5
 [application]
 
 config/name="cs5105n-Cantillas-Adv-OF-Pepper"
-run/main_scene="uid://bmhfu2b5da55y"
+run/main_scene="res://scenes/main_menu.tscn"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 config/icon="res://icon.svg"
+
+[audio]
+
+buses/default_bus_layout="res://default_bus_layout.tres"
 
 [display]
 
