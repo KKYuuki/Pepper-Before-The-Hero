@@ -8,7 +8,7 @@ Pepper has fallen in love with a hero on a quest to defeat the Demon King. Worri
 
 The game is inspired by the responsive platforming and combat of **Hollow Knight** and the distinct, challenging boss encounters of **Cuphead**. Its central twist is a **countdown**: Pepper must complete her objective before the hero arrives.
 
-> **Project status:** Playable prototype through Week 7 — movement, dash, animation, particles, menus, HUD, audio, an accessibility option, a two-level flow with save/load and a return path, an enemy hazard encounter, and polish/optimization work. Boss fights, countdowns, and stealth/escape objectives are planned features, not yet implemented.
+> **Project status:** Playable prototype through Week 8 — movement, dash, animation, particles, menus, HUD, audio, an accessibility option, a two-level flow with save/load and a return path, an enemy hazard encounter, polish/optimization work, Windows and Web exports with touch controls, and team-Git practice. Boss fights, countdowns, and stealth/escape objectives are planned features, not yet implemented.
 
 ## Genre and Tools
 
@@ -20,7 +20,7 @@ The game is inspired by the responsive platforming and combat of **Hollow Knight
 
 ## Gameplay
 
-### Currently Implemented — through Week 7
+### Currently Implemented — through Week 8
 
 - Left and right movement using keyboard input
 - Jumping with gravity-based movement and coyote time
@@ -41,6 +41,8 @@ The game is inspired by the responsive platforming and combat of **Hollow Knight
 - Main menu **Continue** button that resumes at the highest unlocked level
 - HP bar above the dash indicator, screen shake on damage, and a dash-ready HUD pulse
 - Return teleport from Level 2 back to the Level 1 bridge island
+- Windows desktop export (`builds/pepper.exe`) and Web export (`builds/web/`)
+- On-screen touch controls on Web (move left/right, jump, dash) alongside keyboard input
 
 ### Planned Features
 
@@ -105,7 +107,9 @@ res://
 │   ├── game_settings.gd  # session accessibility settings
 │   └── save_manager.gd   # persistent unlocked-level save (user://save.json)
 ├── screenshots/
+├── builds/           # exported builds: pepper.exe/.pck (Windows) + web/ (HTML5)
 ├── default_bus_layout.tres  # Master/Music/SFX audio buses
+├── export_presets.cfg      # Windows Desktop + Web export presets
 ├── icon.svg
 └── project.godot
 ```
@@ -123,6 +127,7 @@ res://
 | 5 | UI, audio, accessibility, and peer playtest | Completed |
 | 6 | Two-level flow, bridge transition, and enemy FSM | Completed |
 | 7 | Polish, save/load, profiling, and second playtest | Completed |
+| 8 | Multi-platform export and team Git practice | Completed |
 
 ## Development Notes
 
@@ -240,6 +245,28 @@ Implemented response:
 - The second five-minute peer playtest was completed; the peer reported the game worked successfully.
 - Follow-up development (not peer suggestions): the HP bar, return teleport relocation, and dedicated bridge-island return spawn were refined after implementation review, and the developer confirmed the return spawn visually in-engine.
 
+## Week 8 Notes — Multi-Platform Export & Team Git
+
+**Exports**
+
+- `export_presets.cfg` defines two presets: **Windows Desktop** (x86_64) and **Web** (HTML5, no-threads).
+- **Windows:** `builds/pepper.exe` + `builds/pepper.pck` — exported via `godot --headless --export-release` and manually launched; gameplay confirmed working by the developer.
+- **Web:** `builds/web/` (`index.html`, `.wasm`, `.pck`, `.js` loader) — exported with `threads/support=false` (no-threads configuration) so the build runs on ordinary static hosting without requiring cross-origin isolation (COOP/COEP) headers. Served locally and manually tested in a browser; gameplay confirmed working.
+- The Windows executable exceeds GitHub's 100 MiB file limit, so `*.exe` is routed through Git LFS via `.gitattributes` (LFS was already used for `.png`/`.wav` assets).
+
+**Web Touch Controls**
+
+- On Web exports only (`OS.has_feature("web")`), the HUD builds four semi-transparent on-screen buttons: ◀ ▶ (bottom-left) and JUMP / DASH (bottom-right).
+- Buttons drive the existing input actions (`move_left`, `move_right`, `jump`, `dash`) via `Input.action_press/release`, so keyboard controls keep working unchanged and movement/jump/dash physics are untouched.
+- Stuck-input safeguards release all virtual actions on button release, application focus loss, and HUD exit.
+- Touch controls were verified in the browser on desktop; dedicated mobile-device testing was not performed.
+
+**Team Git Practice**
+
+- Conducted in the separate `Pepper-Team-Practice` repository (this coursework repo was not used for the exercise).
+- Three pull requests were opened and merged: the Week 8 practice-notes PR, a `conflict/branch-a` PR, and a `conflict/branch-b` PR.
+- A genuine merge conflict was produced by Git when `main` (with branch-a merged) was merged into `conflict/branch-b` — both branches had edited the same README line. The conflict was resolved preserving both branches' information, committed, pushed, and merged via the third PR.
+
 ## Asset Credits and AI Disclosure
 
 Temporary prototype graphics may be used while final sprites are being selected. Third-party sprite, music, and sound licenses—and any AI-generated assets, tools, prompts, and edits—will be documented here as they are incorporated. Do not assume that a free download permits redistribution or commercial use; check each asset's license.
@@ -281,6 +308,13 @@ Temporary prototype graphics may be used while final sprites are being selected.
 - **Scope:** `scripts/save_manager.gd` (JSON save/load, validation, monotonic unlock writes), `scenes/level2.gd` (unlock-on-load hook), the Continue button in `scenes/main_menu.gd`/`.tscn`, the HP bar wiring in `scenes/hud.gd` and both level scenes, screen shake and the dash-ready pulse, the HUD cooldown update optimization, and `scenes/level_return.gd` with the `Player.pending_spawn_position` return-spawn mechanism were drafted with AI assistance.
 - **Student review:** The student reviewed the save schema, unlock/Continue flow, HUD changes, and transition behavior before submission.
 - **Student ownership:** The student tested and verified the implemented behavior in-engine and made the final decisions about the submitted implementation.
+
+### AI-Assisted Code — Web Touch Controls (Week 8)
+
+- **Tool:** Devin (AI coding assistant)
+- **Scope:** the Web-only virtual touch controls in `scenes/hud.gd` (`_build_touch_controls`, button creation, `Input.action_press/release` wiring, and stuck-input safeguards) were drafted with AI assistance.
+- **Student review:** The student reviewed the control layout, input mapping, and release safeguards, and tested the Web build in a browser.
+- **Student ownership:** The student verified the exported builds run correctly and made the final decisions about the submitted implementation.
 
 ## Repository
 
