@@ -91,7 +91,7 @@ res://
 | 1 | Godot project, initial scene, and Git setup | Completed |
 | 2 | Player movement, physics, collision, and game feel | Completed |
 | 3 | Two levels, TileMaps, hazards, and transitions | Planned |
-| 4 | Character animation, particles, and documented AI asset | Planned |
+| 4 | Character animation, particles, and documented AI asset | Completed |
 | 5 | UI, audio, accessibility, and peer playtest | Planned |
 | 6 | To be specified by the Week 6 activity sheet | Pending |
 | 7 | Polish, save/load, profiling, and second playtest | Planned |
@@ -113,6 +113,30 @@ Week 3:
 ## Asset Credits and AI Disclosure
 
 Temporary prototype graphics may be used while final sprites are being selected. Third-party sprite, music, and sound licenses—and any AI-generated assets, tools, prompts, and edits—will be documented here as they are incorporated. Do not assume that a free download permits redistribution or commercial use; check each asset's license.
+
+### AI-Generated Asset — Mossy Shrine Lantern (Week 4)
+
+- **Tool:** ChatGPT (OpenAI Image Generation)
+- **Purpose:** Generate a fantasy environmental lantern shrine sprite for Level 1.
+
+**Generation prompt:**
+
+> "A crisp pixel-art game sprite depicts a centered, front-facing fantasy lantern shrine on a transparent checkerboard background, built from dark wood, stone, and metal with moss, ivy, rocks, and small plants. Its layered, pagoda-like roof shelters a warmly glowing yellow-orange chamber framed by dark beams, while a sturdy moss-covered stone base and earthy 16-bit shading complete the ancient, overgrown look."
+
+**Asset processing:**
+
+- Original generated image preserved at `assets/tiles/Mossy Shrine Lantern Sprite.png` (1303×1207 px).
+- Cropped transparent margins to the content bounds (662×980 px).
+- Resized to 64×96 px while preserving the original ~2:3 aspect ratio.
+- Reduced the palette to 24 opaque colors to match the project's pixel-art style.
+- Thresholded alpha to binary transparency, removing soft generation halos.
+- Saved the optimized asset as `assets/props/MossyShrineLantern.png` (RGBA PNG).
+
+**Integration:**
+
+- Added to `scenes/level_1.tscn` as `Level1/Props/MossyShrineLantern`, a decorative `Sprite2D` positioned on the main ground surface.
+- Uses nearest-neighbor texture filtering for crisp pixels.
+- No gameplay scripts, interactions, lighting, or collision were added.
 
 ## Repository
 
